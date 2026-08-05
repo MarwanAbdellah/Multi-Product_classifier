@@ -1,99 +1,119 @@
-# 🧾 Multi-Product Classifier
+# 🧾 Multi-Product Classifier - Multi-Domain Image Classification API
 
-A FastAPI-based image classification API that categorizes product images into distinct domains such as cars, fashion, and food. Powered by Hugging Face Transformers and dynamically loaded checkpoints for each domain model.
+[![Python](https://img.shields.io/badge/Python-3.x-blue.svg)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-API-teal.svg)](https://fastapi.tiangolo.com/)
+[![Hugging Face](https://img.shields.io/badge/Hugging%20Face-Transformers-FFD21E.svg)](https://huggingface.co/)
+[![Uvicorn](https://img.shields.io/badge/Uvicorn-ASGI%20Server-499848.svg)](https://www.uvicorn.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+**Multi-Product Classifier** is a FastAPI-based image classification API that categorizes product images across three distinct domains: **cars**, **fashion**, and **food**. Each domain is served by a fine-tuned Hugging Face ViT checkpoint that is dynamically loaded and patched into a single unified API interface.
 
 ---
 
-## 🧠 Overview
+## ✨ Key Features
 
-This project supports multi-domain product classification by dynamically importing and serving separate inference modules. Each module uses a fine-tuned Hugging Face model for its respective domain and is deployed using a clean FastAPI interface.
+### 🎯 1. Multi-Domain Image Classification
+- Separate inference modules for **car**, **fashion**, and **food** classification.
+- Each module uses its own fine-tuned Hugging Face image-classification pipeline.
+
+### ⚡ 2. Dynamic Module Loading
+- Inference scripts are imported at runtime using `importlib` and patched with the correct model paths.
+- Model paths are resolved and normalized to POSIX format for Hugging Face compatibility.
+
+### 🔍 3. Fine-Tuned Vision Transformer Checkpoints
+- Car, fashion, and food models are fine-tuned from `google/vit-base-patch16-224-in21k`.
+- Checkpoints are loaded via the `pipeline("image-classification", ...)` API.
+
+### 📊 4. FastAPI Endpoints
+- `POST /predict_car/`, `POST /predict_fashion/`, and `POST /predict_food/` accept base64-encoded images.
+- Returns the most confident label and score for each image with proper error handling.
+
+### 🧪 5. Base64 Image Input
+- Supports `.jpg`, `.jpeg`, and `.png` images encoded as base64 strings.
+- Images are decoded and loaded with Pillow before inference.
 
 ---
 
-## 📁 Project Structure
+## 🏗️ System Architecture
 
+```mermaid
+graph TD
+    A[Client] --> B[Base64-Encoded Image]
+    B --> C[FastAPI Endpoint]
+    C --> D[Decode & Load Image with Pillow]
+    D --> E[Dynamic Inference Module]
+    E --> F[Hugging Face Pipeline - ViT Checkpoint]
+    F --> G[Top Label & Score]
+    G --> H[JSON Response]
 ```
-Multi-Product_classifier/
-├── main.py # FastAPI app for all endpoints
-├── requirements.txt # Python dependencies
-├── README.md
-└── Notebooks/
-├── car_classifier/
-│ ├── infer_car.py # Inference logic for car classification
-│ └── car_models_image_classifier/
-│ └── checkpoint-37500/
-├── fashion_classifier/
-│ ├── infer_fashion.py
-│ └── fashion_model/
-│ └── checkpoint-2000/
-└── food_classifier/
-├── infer_food.py
-└── results/
-└── checkpoint-1500/
-```
 
 ---
 
-## 📌 Features
+## 🛠️ Technology Stack
 
-- 🧠 Domain-specific image classification using Hugging Face `pipeline()`
-- ⚙️ Dynamic module loading for flexibility and scalability
-- 🔗 FastAPI server with custom endpoints for each classifier
-- 💡 Support for JPEG/PNG image input via base64-encoded strings
-- ✅ Returns most confident label and score per image
+### Backend / Core
+- **API Framework**: FastAPI with Uvicorn
+- **Data Validation**: Pydantic
+
+### Model Serving & Inference
+- **Transformers**: Hugging Face Transformers (ViT image classification)
+- **Checkpoints**: `google/vit-base-patch16-224-in21k` fine-tuned per domain
+
+### Data & Processing
+- **Image Processing**: Pillow, numpy
+- **Encoding**: base64, python-dotenv
 
 ---
 
-## 🛠 Installation
+## 🚀 Getting Started
 
-### 1. Clone the Repository
+### Prerequisites
+- **Python**: 3.x
+- **Model Checkpoints**: Fine-tuned `final_model` folders for each domain
 
+### 1. Repository Setup
 ```bash
 git clone https://github.com/MarwanAbdellah/Multi-Product_classifier.git
 cd Multi-Product_classifier
 ```
-### 2. Create a Virtual Environment
-```
+
+### 2. Create and Activate a Virtual Environment
+```bash
 python -m venv venv
 ```
-# On Windows:
-```
-venv\Scripts\activate
-```
-# On macOS/Linux:
-```
-source venv/bin/activate
-```
-### 3. Install Requirements
-```
+
+- **Windows**: `venv\Scripts\activate`
+- **macOS/Linux**: `source venv/bin/activate`
+
+### 3. Install Dependencies
+```bash
 pip install -r requirements.txt
 ```
-▶️ Run the App
-```
+
+### 4. Run the App
+```bash
 uvicorn main:app --reload
 ```
-Then visit http://127.0.0.1:8000/docs for the interactive Swagger UI.
 
-## 🧪 API Endpoints
-
-Each endpoint takes a base64-encoded image and returns the top predicted class with its confidence score.
-
-### POST `/predict_car/`
-### POST `/predict_fashion/`
-### POST `/predict_food/`
+Then visit [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) for the interactive Swagger UI.
 
 ---
 
-### ✅ Example Request Body
+## 🧪 Testing & Verification
+
+There are no automated tests in this repository. To verify the API:
+
+- Send a `POST /predict_car/` request with a base64-encoded image to receive the top predicted label and score.
+- Example request body:
 
 ```json
 {
   "image": "base64_encoded_image_string"
 }
 ```
----
 
-### ✅ Example Response
+- Example response:
+
 ```json
 {
   "model": "car",
@@ -103,75 +123,40 @@ Each endpoint takes a base64-encoded image and returns the top predicted class w
   }
 }
 ```
----
-
-### ✅ Example with curl
-```
-curl -X POST http://127.0.0.1:8000/predict_car/ \
-     -H "Content-Type: application/json" \
-     -d "{\"image\": \"<base64-encoded-image>\"}"
-```
----
-
-### 📦 Requirements
-```
-fastapi
-uvicorn
-transformers
-pydantic
-pillow
-numpy
-python-dotenv
-```
----
-
-### Install with:
-```
-pip install -r requirements.txt
-```
----
-
-### 🔐 Environment & Deployment Notes
-* .env is not required unless you add external API services.
-
-* Make sure to include the following in .gitignore:
-```
-__pycache__/
-.venv/
-.env
-*.ckpt
-
-```
----
-
-### 📸 Image Input Format
-* Accepts `.jpg`, `.jpeg`, `.png` files
-* Must be base64-encoded before sending in POST body
-To convert an image to base64 in Python:
-```
-import base64
-with open("image.jpg", "rb") as img:
-    b64_str = base64.b64encode(img.read()).decode()
-```
----
-
-### 📜 License
-This project is licensed under the MIT License.
-See LICENSE for full terms.
 
 ---
 
-## 🙌 Acknowledgments
+## 📁 Project Structure
 
-- [Hugging Face Transformers](https://huggingface.co/transformers/)
-- [FastAPI](https://fastapi.tiangolo.com/)
-- [Uvicorn](https://www.uvicorn.org/)
-- [Streamlit](https://streamlit.io/) *(initial development stage before API conversion)*
+```text
+Multi-Product_classifier/
+├── main.py                            # FastAPI app with /predict_* endpoints
+├── requirements.txt                   # Python dependencies
+├── Notebooks/
+│   ├── car_classifier/
+│   │   ├── car_classifier.ipynb       # ViT fine-tuning for car classification
+│   │   └── infer_car.py               # Car inference logic
+│   ├── fashion_classifier/
+│   │   ├── main.ipynb                 # ViT fine-tuning for fashion classification
+│   │   └── infer_fashion.py           # Fashion inference logic
+│   └── Food_classifier/
+│       ├── main.ipynb                 # ViT fine-tuning for food classification
+│       └── infer_food.py              # Food inference logic
+├── .gitattributes
+├── .gitignore
+└── README.md
+```
 
 ---
 
-## 📬 Contact
+## 👤 Author
 
-**Marwan Abdellah**  
-📧 Email: [marawan.abdellah0@gmail.com](mailto:marawan.abdellah0@gmail.com)  
-🔗 GitHub: [@MarwanAbdellah](https://github.com/MarwanAbdellah)
+**Marwan Abdellah**
+- **GitHub**: [@MarwanAbdellah](https://github.com/MarwanAbdellah)
+- **LinkedIn**: [Marwan Abdellah](https://www.linkedin.com/in/marwan-abdellah/)
+
+---
+
+## 📄 License
+
+Distributed under the MIT License. See `LICENSE` for more information.
