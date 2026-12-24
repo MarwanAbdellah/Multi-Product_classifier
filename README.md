@@ -99,6 +99,19 @@ Then visit [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) for the inte
 
 ---
 
+## 📏 Results
+
+| Model | Accuracy | Macro F1 | Test images | What it covers |
+|---|---|---|---|---|
+| Fashion | 0.92 | 0.92 | 2,000 | All 10 Fashion-MNIST classes, trained on 8,000 images |
+| Food | 0.92 | 0.92 | 2,000 | **Only 14 of the 101 Food-101 dishes** |
+| Cars | not reliable yet | not reliable yet | | See below |
+
+- **Food:** the training sample was the first 10,000 rows of a dataset sorted by dish, so the model never saw the other 87 dishes.
+- **Cars:** the notebook shows 0.81 accuracy, but pictures were copied before the split, so the same photo can be in both training and test. The real score is probably lower.
+
+---
+
 ## 🧪 Testing & Verification
 
 There are no automated tests in this repository. To verify the API:
