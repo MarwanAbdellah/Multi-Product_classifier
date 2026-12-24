@@ -24,7 +24,7 @@ inference_funcs = {}
 
 for name, (module_name, model_folder) in classifiers.items():
     # Import the inference script dynamically
-    module_path_py = os.path.join(BASE_DIR, f"{name}_classifier", f"{module_name}.py")
+    module_path_py = os.path.join(os.path.dirname(model_folder), f"{module_name}.py")
     spec = importlib.util.spec_from_file_location(module_name, module_path_py)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
